@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vokabel</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+    <input type="file" id="fi" accept=".vkd,.json" style="display:none">
+
+    <div id="s-home" class="scr on">
+        <div class="W">
+            <div>
+                <h1>Vokabelkarten</h1>
+                <div class="muted">Deutsch ↔ Français</div>
+            </div>
+            <div class="fzone" id="fz" onclick="document.getElementById('fi').click()">
+                <div class="fi">📂</div>
+                <div class="fname" id="fname">Datei öffnen</div>
+                <div class="fsub" id="fsub">Tippe um eine .vkd Datei zu wählen</div>
+            </div>
+            <div class="stats" id="hstats" style="display:none">
+                <div class="stat">
+                    <div class="stat-n" id="st-t">0</div>
+                    <div class="stat-l">Gesamt</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-n g" id="st-k">0</div>
+                    <div class="stat-l">Bekannt</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-n p" id="st-u">0</div>
+                    <div class="stat-l">Offen</div>
+                </div>
+            </div>
+            <button class="btn pk" id="b-learn" disabled onclick="goLearnSetup()">Lernen →</button>
+            <button class="btn sec" id="b-edit" disabled onclick="goEdit()">Bearbeiten</button>
+            <button class="btn ghost" onclick="newFile()">+ Neue Datei erstellen</button>
+        </div>
+    </div>
+
+    <div id="s-edit" class="scr">
+        <div class="W">
+            <div class="back" onclick="go('home')">← Zurück</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.25rem">
+                <h1 style="font-size:20px">Bearbeiten</h1>
+                <span style="font-size:13px;color:#888" id="ecnt"></span>
+            </div>
+            <div class="cl" id="clist"></div>
+            <div class="sep"></div>
+            <div class="lbl">Neue Karte</div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+                <div>
+                    <div style="font-size:12px;color:#666;margin-bottom:5px">Deutsch</div>
+                    <div class="cw" id="wd"><canvas id="cde"></canvas>
+                        <div class="cx" onclick="clr('de')">✕</div>
+                    </div>
+                </div>
+                <div>
+                    <div style="font-size:12px;color:#666;margin-bottom:5px">Français</div>
+                    <div class="cw" id="wf"><canvas id="cfr"></canvas>
+                        <div class="cx" onclick="clr('fr')">✕</div>
+                    </div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px">
+                    <button class="btn sec sm" onclick="clr('de');clr('fr')">Löschen</button>
+                    <button class="btn pk sm" onclick="addCard()">Hinzufügen +</button>
+                </div>
+            </div>
+            <div class="sep"></div>
+            <button class="btn pk" onclick="saveDown(true)">Speichern & herunterladen ↓</button>
+        </div>
+    </div>
+
+    <div id="s-lsetup" class="scr">
+        <div class="W">
+            <div class="back" onclick="go('home')">← Zurück</div>
+            <h1 style="font-size:20px">Lernen</h1>
+            <div>
+                <div class="lbl">Karten anzeigen</div>
+                <div class="tg">
+                    <div class="to on" id="tg-u" onclick="setLM('u')">Nur Unbekannte</div>
+                    <div class="to" id="tg-a" onclick="setLM('a')">Alle Karten</div>
+                </div>
+            </div>
+            <div class="bignum" id="lcnt">0</div>
+            <div style="text-align:center;font-size:13px;color:#666;margin-top:-10px;margin-bottom:.5rem">Karten</div>
+            <button class="btn pk" id="b-start" onclick="startLearn()">Starten →</button>
+        </div>
+    </div>
+
+    <div id="s-learn" class="scr">
+        <div class="W">
+            <div class="prgrow">
+                <span id="lprg">1 / 1</span>
+                <span id="lsc"></span>
+            </div>
+            <div class="pb">
+                <div class="pf" id="pfill" style="width:0%"></div>
+            </div>
+            <div class="cs" onclick="flipCard()">
+                <div class="ci" id="lci">
+                    <div class="cf">
+                        <span class="ct">Deutsch</span>
+                        <canvas id="lcf" style="max-width:86%;max-height:150px"></canvas>
+                        <span class="ch">tippen zum Umdrehen</span>
+                    </div>
+                    <div class="cf bk">
+                        <span class="ct">Français</span>
+                        <canvas id="lcb" style="max-width:86%;max-height:150px"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="vr" id="vrow" style="visibility:hidden">
+                <button class="btn ng" onclick="vote(false)">✗ Falsch</button>
+                <button class="btn ok" onclick="vote(true)">✓ Richtig</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="s-res" class="scr">
+        <div class="W">
+            <div style="text-align:center;padding:.5rem 0">
+                <h1 style="font-size:22px">Runde beendet!</h1>
+                <div class="muted" id="res-sub" style="margin-top:6px"></div>
+            </div>
+            <div class="rgrid">
+                <div class="rbox">
+                    <div class="rn g" id="r-rig">0</div>
+                    <div class="rl">Richtig</div>
+                </div>
+                <div class="rbox">
+                    <div class="rn p" id="r-wro">0</div>
+                    <div class="rl">Falsch</div>
+                </div>
+            </div>
+            <button class="btn pk" onclick="goLearnSetup()">Nochmal lernen</button>
+            <button class="btn sec" onclick="saveDown(true)">Speichern & Menü ↓</button>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+
+    <script src="script.js"></script>
+
+</body>
+
+
+</html>
