@@ -1,0 +1,13 @@
+services:
+  vokabelkarten:
+    build: .
+    container_name: vocabTrainer
+    restart: unless-stopped
+    ports:
+      - "4040:3000"
+    volumes:
+      - ./data:/data
+    environment:
+      - PORT=3000
+      - DATA_DIR=/data
+      - PASSWORD=test123

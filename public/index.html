@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Vokabelkarten</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #0f0f13;
+      color: #f0f0f5;
+      min-height: 100dvh
+    }
+
+    .W {
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem
+    }
+
+    .scr {
+      display: none
+    }
+
+    .scr.on {
+      display: block
+    }
+
+    h1 {
+      font-size: 26px;
+      font-weight: 600;
+      color: #fff;
+      letter-spacing: -.3px
+    }
+
+    .muted {
+      font-size: 14px;
+      color: #888;
+      margin-top: 3px
+    }
+
+    .card {
+      background: #1a1a24;
+      border: 1px solid #2a2a38;
+      border-radius: 16px;
+      padding: 1.25rem
+    }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 16px;
+      border-radius: 14px;
+      border: none;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: opacity .15s, transform .1s;
+      line-height: 1
+    }
+
+    .btn:active {
+      transform: scale(.97);
+      opacity: .8
+    }
+
+    .btn[disabled] {
+      opacity: .25;
+      pointer-events: none
+    }
+
+    .btn.pk {
+      background: #EC4899;
+      color: #fff
+    }
+
+    .btn.sec {
+      background: #1a1a24;
+      color: #f0f0f5;
+      border: 1px solid #2a2a38
+    }
+
+    .btn.sec:active {
+      background: #222230
+    }
+
+    .btn.ghost {
+      background: transparent;
+      color: #888;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 12px
+    }
+
+    .btn.sm {
+      padding: 12px;
+      font-size: 14px;
+      border-radius: 12px
+    }
+
+    .btn.ok {
+      background: #22c55e;
+      color: #fff
+    }
+
+    .btn.ng {
+      background: #EC4899;
+      color: #fff
+    }
+
+    .btn.danger {
+      background: rgba(239, 68, 68, .15);
+      color: #ef4444;
+      border: 1px solid rgba(239, 68, 68, .25)
+    }
+
+    .back {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      color: #888;
+      cursor: pointer;
+      width: fit-content;
+      padding: 4px 0;
+      margin-bottom: .25rem
+    }
+
+    .back:active {
+      color: #fff
+    }
+
+    .lbl {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: #666;
+      margin-bottom: 8px
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px
+    }
+
+    .stat {
+      background: #1a1a24;
+      border: 1px solid #2a2a38;
+      border-radius: 12px;
+      padding: 12px 8px;
+      text-align: center
+    }
+
+    .stat-n {
+      font-size: 24px;
+      font-weight: 600;
+      color: #fff
+    }
+
+    .stat-n.g {
+      color: #22c55e
+    }
+
+    .stat-n.p {
+      color: #EC4899
+    }
+
+    .stat-l {
+      font-size: 11px;
+      color: #666;
+      margin-top: 3px;
+      text-transform: uppercase;
+      letter-spacing: .06em
+    }
+
+    .sep {
+      height: 1px;
+      background: #1e1e2c;
+      margin: .25rem 0
+    }
+
+    .tabs {
+      display: flex;
+      background: #141420;
+      border: 1px solid #2a2a38;
+      border-radius: 12px;
+      padding: 3px;
+      gap: 3px;
+      margin-bottom: .5rem
+    }
+
+    .tab {
+      flex: 1;
+      padding: 10px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 9px;
+      cursor: pointer;
+      color: #666;
+      transition: all .2s
+    }
+
+    .tab.on {
+      background: #EC4899;
+      color: #fff
+    }
+
+    /* File lists */
+    .flist {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 240px;
+      overflow-y: auto
+    }
+
+    .frow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: #141420;
+      border: 1px solid #2a2a38;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: border-color .15s
+    }
+
+    .frow:active {
+      border-color: #EC4899
+    }
+
+    .frow .fi {
+      font-size: 20px;
+      flex-shrink: 0
+    }
+
+    .frow .fn {
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff;
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap
+    }
+
+    .frow .fs {
+      font-size: 11px;
+      color: #555;
+      margin-top: 2px
+    }
+
+    .frow .fdel {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #1e1e2c;
+      border: 1px solid #2a2a38;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: #555;
+      flex-shrink: 0
+    }
+
+    .frow .fdel:active {
+      background: rgba(239, 68, 68, .2);
+      color: #ef4444;
+      border-color: #ef4444
+    }
+
+    .fzone {
+      background: #1a1a24;
+      border: 1px dashed #3a3a50;
+      border-radius: 16px;
+      padding: 1.75rem 1.25rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all .15s
+    }
+
+    .fzone:active {
+      background: #1e1e2c
+    }
+
+    .selected-file {
+      background: #1a1a24;
+      border: 1px solid #EC4899;
+      border-radius: 14px;
+      padding: 1rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 12px
+    }
+
+    .sfname {
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff;
+      flex: 1
+    }
+
+    .sfbadge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 99px
+    }
+
+    .sfbadge.sv {
+      background: rgba(34, 197, 94, .15);
+      color: #22c55e
+    }
+
+    .sfbadge.lc {
+      background: rgba(156, 163, 175, .12);
+      color: #9ca3af
+    }
+
+    .pwrow {
+      display: flex;
+      gap: 8px;
+      align-items: center
+    }
+
+    .pwinput {
+      flex: 1;
+      background: #141420;
+      border: 1px solid #2a2a38;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      color: #f0f0f5;
+      font-family: inherit;
+      outline: none
+    }
+
+    .pwinput:focus {
+      border-color: #EC4899
+    }
+
+    .pwinput::placeholder {
+      color: #444
+    }
+
+    .loading {
+      text-align: center;
+      padding: 1.5rem;
+      color: #555;
+      font-size: 13px
+    }
+
+    .empty {
+      text-align: center;
+      padding: 1.25rem;
+      color: #555;
+      font-size: 13px
+    }
+
+    /* Edit */
+    .cw {
+      position: relative;
+      background: #141420;
+      border: 1px solid #2a2a38;
+      border-radius: 12px;
+      overflow: hidden
+    }
+
+    .cw canvas {
+      display: block;
+      width: 100%;
+      height: 110px;
+      cursor: crosshair;
+      touch-action: none
+    }
+
+    .cx {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #222230;
+      border: 1px solid #333;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 11px;
+      color: #888;
+      z-index: 2
+    }
+
+    .cx:active {
+      background: #EC4899;
+      color: #fff;
+      border-color: #EC4899
+    }
+
+    .cl {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 260px;
+      overflow-y: auto
+    }
+
+    .cr {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      background: #141420;
+      border: 1px solid #2a2a38;
+      border-radius: 10px
+    }
+
+    .cr canvas {
+      flex-shrink: 0;
+      border-radius: 4px
+    }
+
+    .kb {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 99px;
+      flex-shrink: 0
+    }
+
+    .kb.y {
+      background: rgba(34, 197, 94, .15);
+      color: #22c55e
+    }
+
+    .kb.n {
+      background: rgba(236, 72, 153, .15);
+      color: #EC4899
+    }
+
+    .db {
+      margin-left: auto;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #1e1e2c;
+      border: 1px solid #2a2a38;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 11px;
+      color: #666;
+      flex-shrink: 0
+    }
+
+    .db:active {
+      background: rgba(239, 68, 68, .2);
+      color: #ef4444;
+      border-color: #ef4444
+    }
+
+    /* Learn */
+    .tg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #141420;
+      border: 1px solid #2a2a38;
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px
+    }
+
+    .to {
+      padding: 11px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 9px;
+      cursor: pointer;
+      color: #666;
+      transition: all .2s
+    }
+
+    .to.on {
+      background: #EC4899;
+      color: #fff
+    }
+
+    .pb {
+      height: 3px;
+      background: #1e1e2c;
+      border-radius: 99px;
+      overflow: hidden
+    }
+
+    .pf {
+      height: 100%;
+      background: #EC4899;
+      border-radius: 99px;
+      transition: width .35s
+    }
+
+    .cs {
+      perspective: 900px;
+      height: 210px;
+      cursor: pointer
+    }
+
+    .ci {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform .42s cubic-bezier(.4, 0, .2, 1)
+    }
+
+    .ci.fl {
+      transform: rotateY(180deg)
+    }
+
+    .cf {
+      position: absolute;
+      inset: 0;
+      background: #1a1a24;
+      border: 1px solid #2a2a38;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      overflow: hidden
+    }
+
+    .cf.bk {
+      transform: rotateY(180deg);
+      background: #141420;
+      border-color: #EC4899
+    }
+
+    .ct {
+      position: absolute;
+      top: 11px;
+      left: 14px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: #555
+    }
+
+    .cf.bk .ct {
+      color: #EC4899
+    }
+
+    .ch {
+      position: absolute;
+      bottom: 10px;
+      right: 13px;
+      font-size: 11px;
+      color: #555
+    }
+
+    .vr {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px
+    }
+
+    .bignum {
+      font-size: 48px;
+      font-weight: 700;
+      color: #EC4899;
+      text-align: center;
+      padding: .5rem 0
+    }
+
+    .prgrow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: #888
+    }
+
+    .rbox {
+      background: #1a1a24;
+      border: 1px solid #2a2a38;
+      border-radius: 16px;
+      padding: 1.5rem;
+      text-align: center
+    }
+
+    .rn {
+      font-size: 38px;
+      font-weight: 700
+    }
+
+    .rl {
+      font-size: 13px;
+      color: #666;
+      margin-top: 4px
+    }
+
+    .rn.g {
+      color: #22c55e
+    }
+
+    .rn.p {
+      color: #EC4899
+    }
+
+    .rgrid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(60px);
+      background: #EC4899;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 20px;
+      border-radius: 99px;
+      opacity: 0;
+      transition: all .25s;
+      z-index: 999;
+      pointer-events: none;
+      white-space: nowrap
+    }
+
+    .toast.on {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ═══ HOME ═══ -->
+  <div id="s-home" class="scr on">
+    <div class="W">
+      <div>
+        <h1>Vokabelkarten</h1>
+        <div class="muted">Deutsch ↔ Français</div>
+      </div>
+
+      <div id="sel-file-box" style="display:none">
+        <div class="selected-file">
+          <span style="font-size:22px">📄</span>
+          <div style="flex:1;min-width:0">
+            <div class="sfname" id="sel-fname">—</div>
+            <div style="font-size:12px;color:#666;margin-top:2px" id="sel-fsub"></div>
+          </div>
+          <span class="sfbadge" id="sel-fbadge">Lokal</span>
+        </div>
+      </div>
+
+      <div class="stats" id="hstats" style="display:none">
+        <div class="stat">
+          <div class="stat-n" id="st-t">0</div>
+          <div class="stat-l">Gesamt</div>
+        </div>
+        <div class="stat">
+          <div class="stat-n g" id="st-k">0</div>
+          <div class="stat-l">Bekannt</div>
+        </div>
+        <div class="stat">
+          <div class="stat-n p" id="st-u">0</div>
+          <div class="stat-l">Offen</div>
+        </div>
+      </div>
+
+      <button class="btn pk" id="b-learn" disabled onclick="goLearnSetup()">Lernen →</button>
+      <button class="btn sec" id="b-edit" disabled onclick="goEdit()">Bearbeiten</button>
+      <div class="sep"></div>
+      <button class="btn sec" onclick="go('open')">📂 &nbsp;Datei öffnen / wechseln</button>
+      <button class="btn ghost" onclick="newFile()">+ Neue Datei erstellen</button>
+    </div>
+  </div>
+
+  <!-- ═══ OPEN FILE ═══ -->
+  <div id="s-open" class="scr">
+    <div class="W">
+      <div class="back" onclick="go('home')">← Zurück</div>
+      <h1 style="font-size:20px">Datei öffnen</h1>
+
+      <div class="tabs">
+        <div class="tab on" id="tab-srv" onclick="switchTab('server')">☁️ &nbsp;Server</div>
+        <div class="tab" id="tab-loc" onclick="switchTab('local')">💾 &nbsp;Lokal</div>
+      </div>
+
+      <!-- SERVER TAB -->
+      <div id="tab-server">
+        <div id="srv-auth" style="display:none">
+          <div class="lbl" style="margin-bottom:8px">Passwort</div>
+          <div class="pwrow">
+            <input type="password" class="pwinput" id="pw-input" placeholder="Server-Passwort eingeben…">
+            <button class="btn pk sm" style="width:auto;padding:11px 18px" onclick="srvLoad()">OK</button>
+          </div>
+        </div>
+        <div id="srv-list">
+          <div class="loading" id="srv-loading">Verbinde mit Server…</div>
+          <div class="flist" id="srv-flist" style="display:none"></div>
+          <div class="empty" id="srv-empty" style="display:none">Noch keine Dateien auf dem Server.</div>
+        </div>
+        <button class="btn sec sm" style="margin-top:6px" onclick="srvLoad()">↺ Aktualisieren</button>
+      </div>
+
+      <!-- LOCAL TAB -->
+      <div id="tab-local" style="display:none">
+        <div class="fzone" onclick="document.getElementById('fi').click()">
+          <div style="font-size:28px;margin-bottom:8px">📂</div>
+          <div style="font-size:15px;font-weight:600;color:#fff">Lokale Datei öffnen</div>
+          <div style="font-size:13px;color:#888;margin-top:4px">.vkd Datei vom Gerät wählen</div>
+        </div>
+      </div>
+
+      <input type="file" id="fi" accept=".vkd,.json" style="display:none">
+    </div>
+  </div>
+
+  <!-- ═══ EDIT ═══ -->
+  <div id="s-edit" class="scr">
+    <div class="W">
+      <div class="back" onclick="go('home')">← Zurück</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.25rem">
+        <h1 style="font-size:20px">Bearbeiten</h1>
+        <span style="font-size:13px;color:#888" id="ecnt"></span>
+      </div>
+      <div class="cl" id="clist"></div>
+      <div class="sep"></div>
+      <div class="lbl">Neue Karte</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div>
+          <div style="font-size:12px;color:#666;margin-bottom:5px">Deutsch</div>
+          <div class="cw" id="wd"><canvas id="cde"></canvas>
+            <div class="cx" onclick="clr('de')">✕</div>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:12px;color:#666;margin-bottom:5px">Français</div>
+          <div class="cw" id="wf"><canvas id="cfr"></canvas>
+            <div class="cx" onclick="clr('fr')">✕</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px">
+          <button class="btn sec sm" onclick="clr('de');clr('fr')">Löschen</button>
+          <button class="btn pk sm" onclick="addCard()">Hinzufügen +</button>
+        </div>
+      </div>
+      <div class="sep"></div>
+      <button class="btn pk" onclick="saveFile()">Speichern ↓</button>
+    </div>
+  </div>
+
+  <!-- ═══ LEARN SETUP ═══ -->
+  <div id="s-lsetup" class="scr">
+    <div class="W">
+      <div class="back" onclick="go('home')">← Zurück</div>
+      <h1 style="font-size:20px">Lernen</h1>
+      <div>
+        <div class="lbl">Karten anzeigen</div>
+        <div class="tg">
+          <div class="to on" id="tg-u" onclick="setLM('u')">Nur Unbekannte</div>
+          <div class="to" id="tg-a" onclick="setLM('a')">Alle Karten</div>
+        </div>
+      </div>
+      <div class="bignum" id="lcnt">0</div>
+      <div style="text-align:center;font-size:13px;color:#666;margin-top:-10px;margin-bottom:.5rem">Karten</div>
+      <button class="btn pk" id="b-start" onclick="startLearn()">Starten →</button>
+    </div>
+  </div>
+
+  <!-- ═══ LEARN ═══ -->
+  <div id="s-learn" class="scr">
+    <div class="W">
+      <div class="prgrow">
+        <span id="lprg">1 / 1</span>
+        <span id="lsc"></span>
+      </div>
+      <div class="pb">
+        <div class="pf" id="pfill" style="width:0%"></div>
+      </div>
+      <div class="cs" onclick="flipCard()">
+        <div class="ci" id="lci">
+          <div class="cf">
+            <span class="ct">Deutsch</span>
+            <canvas id="lcf" style="max-width:86%;max-height:150px"></canvas>
+            <span class="ch">tippen zum Umdrehen</span>
+          </div>
+          <div class="cf bk">
+            <span class="ct">Français</span>
+            <canvas id="lcb" style="max-width:86%;max-height:150px"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="vr" id="vrow" style="visibility:hidden">
+        <button class="btn ng" onclick="vote(false)">✗ Falsch</button>
+        <button class="btn ok" onclick="vote(true)">✓ Richtig</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ RESULTS ═══ -->
+  <div id="s-res" class="scr">
+    <div class="W">
+      <div style="text-align:center;padding:.5rem 0">
+        <h1 style="font-size:22px">Runde beendet!</h1>
+        <div class="muted" id="res-sub" style="margin-top:6px"></div>
+      </div>
+      <div class="rgrid">
+        <div class="rbox">
+          <div class="rn g" id="r-rig">0</div>
+          <div class="rl">Richtig</div>
+        </div>
+        <div class="rbox">
+          <div class="rn p" id="r-wro">0</div>
+          <div class="rl">Falsch</div>
+        </div>
+      </div>
+      <button class="btn pk" onclick="goLearnSetup()">Nochmal lernen</button>
+      <button class="btn sec" onclick="saveFile(true)">Speichern & Menü</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ─── State ───────────────────────────────────────────────────────────────────
+    let fd = null;          // { name, source:'server'|'local', cards:[] }
+    let lm = 'u';
+    let sess = null;
+    let flp = false;
+    const DC = {};
+    let openTab = 'server';
+
+    // ─── File I/O ─────────────────────────────────────────────────────────────────
+    function getPassword() { return sessionStorage.getItem('vkd_pw') || ''; }
+
+    async function srvLoad() {
+      const pw = document.getElementById('pw-input').value;
+      if (pw) sessionStorage.setItem('vkd_pw', pw);
+      document.getElementById('srv-auth').style.display = 'none';
+      document.getElementById('srv-list').style.display = 'block';
+      document.getElementById('srv-loading').style.display = 'block';
+      document.getElementById('srv-flist').style.display = 'none';
+      document.getElementById('srv-empty').style.display = 'none';
+      try {
+        const headers = {};
+        const p = getPassword();
+        if (p) headers['x-password'] = p;
+        const r = await fetch('/api/files', { headers });
+        if (r.status === 401) {
+          document.getElementById('srv-auth').style.display = 'block';
+          document.getElementById('srv-loading').style.display = 'none';
+          return;
+        }
+        const files = await r.json();
+        document.getElementById('srv-loading').style.display = 'none';
+        if (!files.length) {
+          document.getElementById('srv-empty').style.display = 'block';
+          return;
+        }
+        const list = document.getElementById('srv-flist');
+        list.innerHTML = '';
+        files.forEach(f => {
+          const row = document.createElement('div');
+          row.className = 'frow';
+          const kb = Math.round(f.size / 1024);
+          const date = new Date(f.modified).toLocaleDateString('de-DE');
+          row.innerHTML = `
+        <span class="fi">📄</span>
+        <div style="flex:1;min-width:0">
+          <div class="fn">${f.name}</div>
+          <div class="fs">${kb} KB · ${date}</div>
+        </div>
+        <div class="fdel" onclick="srvDelete('${f.name}',event)">✕</div>`;
+          row.onclick = () => loadFromServer(f.name);
+          list.appendChild(row);
+        });
+        list.style.display = 'flex';
+      } catch (e) {
+        document.getElementById('srv-loading').textContent = 'Server nicht erreichbar.';
+      }
+    }
+
+    async function loadFromServer(name) {
+      try {
+        const headers = {};
+        const p = getPassword();
+        if (p) headers['x-password'] = p;
+        const r = await fetch('/api/files/' + encodeURIComponent(name), { headers });
+        if (!r.ok) throw new Error();
+        const data = await r.json();
+        fd = { name, source: 'server', cards: data.cards };
+        onLoad();
+      } catch { toast('Ladefehler!'); }
+    }
+
+    async function srvDelete(name, e) {
+      e.stopPropagation();
+      if (!confirm(`"${name}" vom Server löschen?`)) return;
+      const headers = {};
+      const p = getPassword();
+      if (p) headers['x-password'] = p;
+      await fetch('/api/files/' + encodeURIComponent(name), { method: 'DELETE', headers });
+      toast('Gelöscht');
+      srvLoad();
+    }
+
+    async function saveToServer() {
+      if (!fd) return;
+      const headers = { 'Content-Type': 'application/json' };
+      const p = getPassword();
+      if (p) headers['x-password'] = p;
+      const r = await fetch('/api/files/' + encodeURIComponent(fd.name), {
+        method: 'POST', headers, body: JSON.stringify({ version: 1, cards: fd.cards })
+      });
+      if (!r.ok) throw new Error('Save failed');
+    }
+
+    function saveLocal() {
+      const blob = new Blob([JSON.stringify({ version: 1, cards: fd.cards })], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = fd.name; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function saveFile(goHome = false) {
+      if (!fd) return;
+      try {
+        if (fd.source === 'server') {
+          await saveToServer();
+          toast('Auf Server gespeichert ✓');
+        } else {
+          saveLocal();
+          toast('Heruntergeladen ✓');
+        }
+        updStats();
+        if (goHome) setTimeout(() => go('home'), 500);
+      } catch { toast('Speicherfehler!'); }
+    }
+
+    // ─── File input (local) ───────────────────────────────────────────────────────
+    document.getElementById('fi').addEventListener('change', e => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        try {
+          const d = JSON.parse(ev.target.result);
+          if (!Array.isArray(d.cards)) throw 0;
+          fd = { name: f.name, source: 'local', cards: d.cards };
+          onLoad();
+        } catch { toast('Ungültige Datei!'); }
+      };
+      r.readAsText(f);
+      e.target.value = '';
+    });
+
+    // ─── Home ─────────────────────────────────────────────────────────────────────
+    function onLoad() {
+      updStats();
+      document.getElementById('b-learn').disabled = false;
+      document.getElementById('b-edit').disabled = false;
+      document.getElementById('hstats').style.display = 'grid';
+      document.getElementById('sel-file-box').style.display = 'block';
+      document.getElementById('sel-fname').textContent = fd.name;
+      const badge = document.getElementById('sel-fbadge');
+      badge.textContent = fd.source === 'server' ? '☁️ Server' : '💾 Lokal';
+      badge.className = 'sfbadge ' + (fd.source === 'server' ? 'sv' : 'lc');
+      toast('Geladen ✓');
+      go('home');
+    }
+
+    function updStats() {
+      if (!fd) return;
+      const k = fd.cards.filter(c => c.known).length;
+      document.getElementById('st-t').textContent = fd.cards.length;
+      document.getElementById('st-k').textContent = k;
+      document.getElementById('st-u').textContent = fd.cards.length - k;
+      document.getElementById('sel-fsub').textContent = fd.cards.length + ' Karten · ' + k + ' bekannt';
+    }
+
+    function newFile() {
+      const name = prompt('Dateiname:', 'vokabeln.vkd') || 'vokabeln.vkd';
+      fd = { name: name.endsWith('.vkd') ? name : name + '.vkd', source: 'local', cards: [] };
+      onLoad(); goEdit();
+    }
+
+    function go(id) {
+      document.querySelectorAll('.scr').forEach(s => s.classList.remove('on'));
+      document.getElementById('s-' + id).classList.add('on');
+      window.scrollTo(0, 0);
+    }
+
+    // ─── Open screen tabs ─────────────────────────────────────────────────────────
+    function switchTab(t) {
+      openTab = t;
+      document.getElementById('tab-srv').className = 'tab' + (t === 'server' ? ' on' : '');
+      document.getElementById('tab-loc').className = 'tab' + (t === 'local' ? ' on' : '');
+      document.getElementById('tab-server').style.display = t === 'server' ? 'block' : 'none';
+      document.getElementById('tab-local').style.display = t === 'local' ? 'block' : 'none';
+    }
+
+    document.querySelector('[onclick="go(\'open\')"]').addEventListener = null;
+    const origGo = go;
+    window.go = function (id) {
+      origGo(id);
+      if (id === 'open') { srvLoad(); }
+    };
+
+    // ─── Edit ─────────────────────────────────────────────────────────────────────
+    function goEdit() { go('edit'); renderList(); requestAnimationFrame(() => { initC('de'); initC('fr'); }); }
+
+    function renderList() {
+      const cl = document.getElementById('clist');
+      document.getElementById('ecnt').textContent = (fd ? fd.cards.length : 0) + ' Karten';
+      if (!fd || !fd.cards.length) { cl.innerHTML = '<div class="empty">Noch keine Karten — füge unten neue hinzu!</div>'; return; }
+      cl.innerHTML = '';
+      fd.cards.forEach(card => {
+        const row = document.createElement('div'); row.className = 'cr';
+        row.appendChild(mkThumb(card.de)); row.appendChild(mkThumb(card.fr));
+        const badge = document.createElement('span'); badge.className = 'kb ' + (card.known ? 'y' : 'n');
+        badge.textContent = card.known ? '✓' : '?'; row.appendChild(badge);
+        const del = document.createElement('div'); del.className = 'db'; del.textContent = '✕';
+        del.onclick = () => { fd.cards = fd.cards.filter(c => c.id !== card.id); renderList(); updStats(); toast('Gelöscht'); };
+        row.appendChild(del); cl.appendChild(row);
+      });
+    }
+
+    function mkThumb(src) {
+      const cv = document.createElement('canvas'); cv.width = 64; cv.height = 30;
+      cv.style.cssText = 'width:64px;height:30px;flex-shrink:0;background:#0f0f13;border-radius:4px';
+      const img = new Image();
+      img.onload = () => {
+        const ctx = cv.getContext('2d');
+        const s = Math.min(60 / img.width, 26 / img.height);
+        ctx.drawImage(img, (64 - img.width * s) / 2, (30 - img.height * s) / 2, img.width * s, img.height * s);
+      };
+      img.src = src; return cv;
+    }
+
+    function initC(id) {
+      const wrap = document.getElementById(id === 'de' ? 'wd' : 'wf');
+      const canvas = document.getElementById('c' + id);
+      const dpr = window.devicePixelRatio || 1;
+      const W = wrap.clientWidth || 380, H = 110;
+      canvas.width = W * dpr; canvas.height = H * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.scale(dpr, dpr);
+      ctx.strokeStyle = '#f0f0f5'; ctx.fillStyle = '#f0f0f5';
+      ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      DC[id] = { ctx, W, H, on: false, lx: 0, ly: 0 };
+      function pt(e) {
+        const rect = canvas.getBoundingClientRect();
+        return { x: (e.clientX - rect.left) * (W / rect.width), y: (e.clientY - rect.top) * (H / rect.height) };
+      }
+      canvas.onpointerdown = e => {
+        e.preventDefault(); const p = pt(e); DC[id].on = true; DC[id].lx = p.x; DC[id].ly = p.y;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 1.2, 0, Math.PI * 2); ctx.fill();
+      };
+      canvas.onpointermove = e => {
+        e.preventDefault(); if (!DC[id].on) return;
+        const p = pt(e), pr = e.pressure > 0 ? e.pressure : 0.5;
+        ctx.lineWidth = 1.5 + pr * 2.5; ctx.strokeStyle = '#f0f0f5'; ctx.fillStyle = '#f0f0f5';
+        ctx.beginPath(); ctx.moveTo(DC[id].lx, DC[id].ly); ctx.lineTo(p.x, p.y); ctx.stroke();
+        DC[id].lx = p.x; DC[id].ly = p.y;
+      };
+      canvas.onpointerup = canvas.onpointerleave = () => { if (DC[id]) DC[id].on = false; };
+    }
+
+    function clr(id) { const d = DC[id]; if (d) d.ctx.clearRect(0, 0, d.W, d.H); }
+    function isEmpty(id) {
+      const c = document.getElementById('c' + id);
+      return !c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some(v => v > 0);
+    }
+
+    function addCard() {
+      if (isEmpty('de') || isEmpty('fr')) { toast('Bitte beide Felder ausfüllen!'); return; }
+      fd.cards.push({ id: Date.now(), de: document.getElementById('cde').toDataURL('image/png'), fr: document.getElementById('cfr').toDataURL('image/png'), known: false });
+      clr('de'); clr('fr'); renderList(); updStats();
+      document.getElementById('clist').scrollTop = 9999;
+      toast('Karte hinzugefügt ✓');
+    }
+
+    // ─── Learn ────────────────────────────────────────────────────────────────────
+    function goLearnSetup() { go('lsetup'); updLCnt(); }
+    function setLM(m) {
+      lm = m;
+      document.getElementById('tg-u').className = 'to' + (m === 'u' ? ' on' : '');
+      document.getElementById('tg-a').className = 'to' + (m === 'a' ? ' on' : '');
+      updLCnt();
+    }
+    function updLCnt() {
+      if (!fd) return;
+      const n = lm === 'a' ? fd.cards.length : fd.cards.filter(c => !c.known).length;
+      document.getElementById('lcnt').textContent = n;
+      document.getElementById('b-start').disabled = n === 0;
+    }
+
+    function startLearn() {
+      if (!fd) return;
+      const pool = (lm === 'a' ? [...fd.cards] : fd.cards.filter(c => !c.known)).sort(() => Math.random() - .5);
+      if (!pool.length) { toast('Keine Karten!'); return; }
+      sess = { cards: pool, i: 0, c: 0, w: 0 }; flp = false;
+      go('learn'); showCard();
+    }
+
+    function showCard() {
+      const card = sess.cards[sess.i]; flp = false;
+      document.getElementById('lci').classList.remove('fl');
+      document.getElementById('vrow').style.visibility = 'hidden';
+      function drawOn(cid, src) {
+        const cv = document.getElementById(cid); const dpr = window.devicePixelRatio || 1;
+        cv.width = 260 * dpr; cv.height = 140 * dpr; cv.style.width = '260px'; cv.style.height = '140px';
+        const ctx = cv.getContext('2d'); ctx.clearRect(0, 0, cv.width, cv.height);
+        const img = new Image();
+        img.onload = () => {
+          const s = Math.min(cv.width / img.width, cv.height / img.height) * .8;
+          ctx.drawImage(img, (cv.width - img.width * s) / 2, (cv.height - img.height * s) / 2, img.width * s, img.height * s);
+        };
+        img.src = src;
+      }
+      drawOn('lcf', card.de); drawOn('lcb', card.fr);
+      document.getElementById('pfill').style.width = (sess.i / sess.cards.length * 100) + '%';
+      document.getElementById('lprg').textContent = (sess.i + 1) + ' / ' + sess.cards.length;
+      document.getElementById('lsc').innerHTML = '<span style="color:#22c55e">✓ ' + sess.c + '</span>  <span style="color:#EC4899">✗ ' + sess.w + '</span>';
+    }
+
+    function flipCard() {
+      flp = !flp;
+      document.getElementById('lci').classList.toggle('fl', flp);
+      if (flp) document.getElementById('vrow').style.visibility = 'visible';
+    }
+
+    function vote(correct) {
+      const card = sess.cards[sess.i];
+      const orig = fd.cards.find(c => c.id === card.id);
+      if (orig) orig.known = correct;
+      if (correct) sess.c++; else sess.w++;
+      sess.i++;
+      if (sess.i >= sess.cards.length) {
+        updStats();
+        document.getElementById('r-rig').textContent = sess.c;
+        document.getElementById('r-wro').textContent = sess.w;
+        const tot = sess.c + sess.w;
+        document.getElementById('res-sub').textContent = tot > 0 ? Math.round(sess.c / tot * 100) + '% richtig in dieser Runde' : '';
+        go('res');
+      } else { showCard(); }
+    }
+
+    // ─── Toast ────────────────────────────────────────────────────────────────────
+    function toast(msg) {
+      const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on');
+      clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 2200);
+    }
+
+    // Init
+    srvLoad();
+  </script>
+</body>
+
+</html>
